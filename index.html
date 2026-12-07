@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Losování studentů – Kolo štěstí</title>
+  <!-- Písma z Google Fonts; když nejsou dostupná (offline), použije se systémové písmo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- ===== HLAVIČKA: třídy + nástroje ===== -->
+  <header class="topbar">
+    <h1>Losování studentů</h1>
+
+    <div class="class-bar">
+      <label for="class-select">Třída</label>
+      <select id="class-select"></select>
+      <button type="button" id="class-add" class="btn small">+ Nová</button>
+      <button type="button" id="class-rename" class="btn small">Přejmenovat</button>
+      <button type="button" id="class-delete" class="btn small danger">Smazat</button>
+    </div>
+
+    <div class="tools">
+      <button type="button" id="sound-toggle" class="btn small" aria-pressed="true">Zvuk: zap</button>
+      <button type="button" id="theme-toggle" class="btn small">Tmavý režim</button>
+      <button type="button" id="fs-toggle" class="btn small" title="Celá obrazovka (F)">Celá obrazovka (F)</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ===== LEVÝ SLOUPEC: studenti ===== -->
+    <section class="panel" id="students-panel" aria-labelledby="students-h">
+      <h2 id="students-h">Studenti</h2>
+      <p class="counts" id="counts"></p>
+
+      <form id="add-form" class="row">
+        <label for="add-input" class="sr-only">Jméno studenta</label>
+        <input id="add-input" type="text" placeholder="Jméno studenta" autocomplete="off">
+        <button type="submit" class="btn primary">Přidat</button>
+      </form>
+
+      <details class="more">
+        <summary>Hromadné vložení a import CSV</summary>
+        <label for="bulk-input">Seznam jmen (jedno jméno na řádek)</label>
+        <textarea id="bulk-input" rows="5" placeholder="Jan Novák&#10;Eva Svobodová"></textarea>
+        <button type="button" id="bulk-add" class="btn">Přidat seznam</button>
+
+        <label for="csv-input">Import z CSV (první sloupec = jméno)</label>
+        <input id="csv-input" type="file" accept=".csv,.txt,text/csv,text/plain">
+      </details>
+
+      <p id="empty-students" class="muted" hidden>Zatím žádní studenti – přidej je výše.</p>
+      <ul id="student-list" class="student-list"></ul>
+    </section>
+
+    <!-- ===== STŘEDNÍ SLOUPEC: kolo, výsledek, nastavení ===== -->
+    <section class="panel stage" id="stage" aria-label="Losování">
+      <button type="button" id="fs-exit" class="btn small fs-only">Ukončit celou obrazovku (F)</button>
+
+      <div class="stage-display">
+        <!--VISUAL-->
+        <div class="wheel-wrap" aria-hidden="true">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="hub"></div>
+        </div>
+        <!--/VISUAL-->
+
+        <!-- Výsledek – aria-live, aby ho předčítač oznámil -->
+        <div id="result" class="result" aria-live="polite" aria-atomic="true">
+          <p class="result-label" id="result-label"></p>
+          <p class="result-name" id="result-name"></p>
+          <p class="result-question" id="result-question"></p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="draw-btn" class="btn primary big">Losovat <span class="kbd">mezerník</span></button>
+        <button type="button" id="exclude-btn" class="btn">Vyřadit z losování</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+
+      <div class="settings not-fs">
+        <h2>Nastavení</h2>
+        <label class="check"><input type="checkbox" id="auto-exclude"> Automaticky vyřazovat vylosované</label>
+        <label class="check"><input type="checkbox" id="use-questions"> Losovat i maturitní otázku</label>
+
+        <label for="duration">Délka animace: <output id="duration-out">4 s</output></label>
+        <input type="range" id="duration" min="1" max="8" step="1" value="4">
+
+        <label for="questions-input">Maturitní otázky (jedna na řádek, pro tuto třídu)</label>
+        <textarea id="questions-input" rows="4" placeholder="1. Egyptská literatura&#10;2. Antická filozofie"></textarea>
+
+        <button type="button" id="reset-btn" class="btn danger">Reset losování</button>
+      </div>
+    </section>
+
+    <!-- ===== PRAVÝ SLOUPEC: historie ===== -->
+    <aside class="panel" id="history-panel" aria-labelledby="history-h">
+      <h2 id="history-h">Historie</h2>
+      <p id="history-empty" class="muted">Zatím nikdo nebyl vylosován.</p>
+      <ol id="history-list" class="history-list"></ol>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,248 @@
+/* =========================================================
+   Losování studentů – styly
+   Barvy jsou v CSS proměnných → světlý/tmavý režim = jen přepsání proměnných.
+   ========================================================= */
+
+/* (VARIABLES:START) ---------- 1. PROMĚNNÉ ---------- */
+:root {
+  --bg: #faf6f1;
+  --surface: #ffffff;
+  --text: #231a12;
+  --muted: #5f554b;          /* kontrast na bílé ≈ 7:1 */
+  --border: #e6dccf;
+  --accent: #c2410c;         /* oranžová; bílý text na ní má kontrast ≈ 5:1 */
+  --accent-contrast: #ffffff;
+  --accent-soft: #ffedd5;
+  --danger: #b91c1c;
+  --focus: #1d4ed8;
+  --shadow: 0 6px 24px rgba(60, 30, 5, .10);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #13100d;
+  --surface: #1e1914;
+  --text: #f6efe7;
+  --muted: #bdb1a5;
+  --border: #3a3029;
+  --accent: #fb923c;
+  --accent-contrast: #1b0e03;
+  --accent-soft: #3b2412;
+  --danger: #f87171;
+  --focus: #93c5fd;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .45);
+}
+/* Pokud uživatel nevybral režim ručně, řídí se systémem */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #13100d; --surface: #1e1914; --text: #f6efe7; --muted: #bdb1a5;
+    --border: #3a3029; --accent: #fb923c; --accent-contrast: #1b0e03;
+    --accent-soft: #3b2412; --danger: #f87171; --focus: #93c5fd;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .45);
+  }
+}
+/* (VARIABLES:END) */
+
+/* ---------- 2. ZÁKLAD ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+h1, h2 { font-family: var(--font-head); margin: 0; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.1rem; margin-bottom: .6rem; }
+.muted { color: var(--muted); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- 3. PRVKY FORMULÁŘE ---------- */
+label { display: block; font-weight: 500; margin: .8rem 0 .25rem; }
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+textarea { resize: vertical; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.check { display: flex; gap: .5rem; align-items: center; font-weight: 400; margin: .4rem 0; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+
+.btn {
+  font: inherit; font-weight: 600;
+  padding: .55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.small { padding: .3rem .75rem; font-size: .85rem; }
+.btn.primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+.btn.big { font-size: 1.25rem; padding: .8rem 2rem; }
+.kbd {
+  font-size: .7rem; font-weight: 500; opacity: .85;
+  border: 1px solid currentColor; border-radius: 6px; padding: 0 .35rem; margin-left: .4rem;
+}
+.row { display: flex; gap: .5rem; }
+
+/* (LAYOUT:START) ---------- 4. ROZLOŽENÍ ---------- */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem;
+  padding: 1rem 1.5rem;
+}
+.class-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.class-bar label { margin: 0; }
+.class-bar select { width: auto; min-width: 9rem; }
+.tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) minmax(320px, 1.5fr) minmax(240px, 1fr);
+  grid-template-areas: "students stage history";
+  gap: 1rem;
+  padding: 0 1.5rem 2rem;
+  align-items: start;
+}
+#students-panel { grid-area: students; }
+#stage          { grid-area: stage; }
+#history-panel  { grid-area: history; }
+
+/* Na mobilu se sloupce skládají pod sebe; losování je nahoře */
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "stage" "students" "history";
+    padding: 0 1rem 2rem;
+  }
+  .topbar { padding: 1rem; }
+  .tools { margin-left: 0; }
+}
+/* (LAYOUT:END) */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+}
+.more { margin: .8rem 0; }
+.more summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+
+/* ---------- 5. SEZNAM STUDENTŮ ---------- */
+.counts { margin: 0 0 .8rem; color: var(--muted); font-size: .9rem; }
+.student-list, .history-list { list-style: none; margin: .8rem 0 0; padding: 0; }
+.student-list { max-height: 55vh; overflow-y: auto; }
+.student-list li {
+  display: flex; align-items: center; gap: .3rem;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+}
+.student-list .name-btn {
+  flex: 1; text-align: left; background: none; border: 0; color: inherit;
+  font: inherit; padding: .45rem .6rem; cursor: pointer; border-radius: var(--radius-sm);
+}
+.student-list .name-btn:hover { background: var(--accent-soft); }
+.student-list .remove-btn {
+  background: none; border: 0; color: var(--muted); font-size: 1.3rem;
+  line-height: 1; padding: .3rem .6rem; cursor: pointer; border-radius: var(--radius-sm);
+}
+.student-list .remove-btn:hover { color: var(--danger); }
+.student-list li.out .name-btn { text-decoration: line-through; color: var(--muted); }
+.student-list li.picked {
+  background: var(--accent-soft); border-color: var(--accent); font-weight: 700;
+}
+
+/* ---------- 6. HISTORIE ---------- */
+.history-list li {
+  display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .6rem;
+  padding: .5rem 0; border-bottom: 1px solid var(--border);
+}
+.history-list .h-n { color: var(--accent); font-weight: 700; }
+.history-list .h-name { font-weight: 600; }
+.history-list time { color: var(--muted); font-size: .85rem; }
+.history-list .h-q { grid-column: 2 / -1; color: var(--muted); font-size: .9rem; }
+
+/* ---------- 7. STŘEDNÍ SLOUPEC ---------- */
+.stage { text-align: center; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0 .4rem; }
+.status { min-height: 1.4em; margin: 0; color: var(--muted); font-size: .9rem; }
+.settings { text-align: left; border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
+.settings .btn { margin-top: 1rem; }
+
+.result { min-height: 7.5rem; margin-top: 1rem; }
+.result p { margin: 0; }
+.result-label { color: var(--muted); font-size: .95rem; min-height: 1.4em; }
+.result-name {
+  font-family: var(--font-head); font-weight: 700;
+  font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.15;
+  color: var(--accent); overflow-wrap: anywhere;
+}
+.result-name.reveal { animation: pop .5s ease-out; }
+.result-question { margin-top: .5rem; font-size: 1.15rem; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* (VISUAL:START) ---------- 8. KOLO ŠTĚSTÍ ---------- */
+.wheel-wrap { position: relative; width: min(100%, 380px); aspect-ratio: 1; margin: .5rem auto 0; }
+.wheel {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 6px solid var(--surface);
+  box-shadow: var(--shadow), 0 0 0 3px var(--accent);
+  background: var(--border);          /* JS přepíše na conic-gradient */
+  will-change: transform;
+  overflow: hidden;
+}
+.wheel-label {
+  position: absolute; left: 50%; top: 50%; width: 50%; height: 1.6em; margin-top: -.8em;
+  transform-origin: 0 50%;            /* otáčí se kolem středu kola */
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 8%;
+  color: #2b1d10;                     /* tmavý text na pastelových výsečích */
+  font-weight: 600;
+}
+.wheel-label span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pointer {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 2;
+  border-left: 16px solid transparent; border-right: 16px solid transparent;
+  border-top: 30px solid var(--accent);
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+}
+.hub {
+  position: absolute; left: 50%; top: 50%; width: 14%; aspect-ratio: 1; z-index: 1;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--surface); border: 4px solid var(--accent);
+}
+/* (VISUAL:END) */
+
+/* ---------- 9. REŽIM CELÉ OBRAZOVKY ---------- */
+.fs-only { display: none; }
+body.fs { background: var(--bg); }
+body.fs .topbar, body.fs #students-panel, body.fs #history-panel,
+body.fs .not-fs, body.fs #exclude-btn { display: none; }
+body.fs .layout { display: block; padding: 1rem; }
+body.fs .panel { border: 0; box-shadow: none; background: transparent; }
+body.fs .fs-only { display: inline-block; position: fixed; top: 1rem; right: 1rem; z-index: 5; }
+body.fs .result-name { font-size: clamp(3rem, 11vw, 8rem); }
+body.fs .result-question { font-size: 1.8rem; }
+body.fs .wheel-wrap { width: min(60vh, 90vw); }
+
+/* ---------- 10. PŘÍSTUPNOST: omezený pohyb ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
